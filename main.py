@@ -139,6 +139,7 @@ def affine_layer(state: list[int], alfa: int) -> list[int]:
     ]
 
 def fasta_block(key: int, nonce: int, counter: int):
+    """ generate fasta keystream block """
     key &= MASK_329
 
     state = [
@@ -163,6 +164,7 @@ def fasta_block(key: int, nonce: int, counter: int):
     return keystream
 
 def generate_keystream(key: int, nonce: int, num_bytes: int, start_counter: int) -> bytes:
+    """ generate a keystream made from multiple fasta blocks """
     total_bits = num_bytes * 8
     num_blocks = math.ceil(total_bits / BLOCK_SIZE)
 
@@ -177,6 +179,7 @@ def generate_keystream(key: int, nonce: int, num_bytes: int, start_counter: int)
     return bit_stream.to_bytes(num_bytes, byteorder="little")
 
 def fasta_encode(key: int, nonce: int, plaintext: bytes, start_counter: int = 0) -> bytes:
+    """ apply the fasta keystream to a plaintext """
     keystream = generate_keystream(
         key, nonce, len(plaintext), start_counter=start_counter
     )
