@@ -1,3 +1,5 @@
-reference_implementation
+reference_implementation_full
 ciphertexts/*.txt
 plaintexts/*.txt
+keys/*.txt
+alfas/*.txt

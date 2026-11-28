@@ -7,6 +7,8 @@ BLOCK_SIZE_BITS = 1645
 MASK_1645 = (1 << BLOCK_SIZE_BITS) - 1
 REFERENCE_DIR = "reference_implementation"
 CIPHERTEXT_DIR = "ciphertexts"
+ALPHAS_DIR = "alfas"
+KEYS_DIR = "keys"
 
 def format_block_to_52_words(block_int: int) -> str:
     """ convert 1645 bits to 52 32 bit words """
@@ -64,23 +66,31 @@ def generate_ciphertext_batch(plaintext_files: list[str]) -> None:
       3. move reference_implementation/decryptedPlaintext.txt to ciphertexts/ciphertext_i.txt
     """
     os.makedirs(CIPHERTEXT_DIR, exist_ok=True)
+    os.makedirs(ALPHAS_DIR, exist_ok=True)
+    os.makedirs(KEYS_DIR, exist_ok=True)
 
-    target_pt = os.path.join(REFERENCE_DIR, "originalPlaintext.txt")
-    generated_dec = os.path.join(REFERENCE_DIR, "ciphertext.txt")
+    target_plaintext = os.path.join(REFERENCE_DIR, "originalPlaintext.txt")
+    generated_ciphertext = os.path.join(REFERENCE_DIR, "ciphertext.txt")
+    generated_alfas = os.path.join(REFERENCE_DIR, "alfas.txt")
+    generated_key = os.path.join(REFERENCE_DIR, "key.txt")
     executable = os.path.join(".", "testProgram")
 
     for i, pt_path in enumerate(plaintext_files):
-        # 1. Copia e renomeia para originalPlaintext.txt dentro de reference_implementation
-        shutil.copy2(pt_path, target_pt)
+        shutil.copy2(pt_path, target_plaintext)
 
-        # 2. Executa testProgram com cwd=ref_dir (pois ele abre os arquivos por caminho relativo)
         subprocess.run([executable], cwd=REFERENCE_DIR, check=True)
 
-        # 3. Move o resultado de volta para ciphertexts/ciphertext_i.txt
-        dest_path = os.path.join(CIPHERTEXT_DIR, f"ciphertext_{i}.txt")
-        shutil.move(generated_dec, dest_path)
+        dest_ct = os.path.join(CIPHERTEXT_DIR, f"ciphertext_{i}.txt")
+        shutil.move(generated_ciphertext, dest_ct)
 
-        print(f"[{i}] {pt_path} -> {dest_path}")
+        dest_alphas = os.path.join(ALPHAS_DIR, f"alphas_{i}.txt")
+        shutil.move(generated_alfas, dest_alphas)
+
+        if os.path.exists(generated_key):
+            dest_key = os.path.join(KEYS_DIR, f"key_{i}.txt")
+            shutil.move(generated_key, dest_key)
+
+        print(f"[{i}] {pt_path} -> {dest_ct} | {dest_alphas}")
 
 
 if __name__ == "__main__":
