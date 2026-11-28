@@ -75,8 +75,8 @@ def x_function(word: int) -> int:
     """
     yi = xi+1xi+2 + xi + xi+2.
     """
-    x1 = rotr(word, 1)
-    x2 = rotr(word, 2)
+    x1 = rotl(word, 1)
+    x2 = rotl(word, 2)
     y = ((x1 & x2) ^ word ^ x2) & MASK_329
     return y
 
@@ -159,7 +159,7 @@ def fasta_block(key: int, nonce: int, counter: int):
 
     keystream = 0
     for i in range(5):
-        keystream |= (state[i] ^ key) << (i * 329)
+        keystream |= (state[i] ^ key) << ((4-i) * 329)
 
     return keystream
 
