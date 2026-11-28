@@ -1,10 +1,12 @@
 import hashlib
+import math
 
 # constants
 MASK_63 = (1 << 63) - 1
 MASK_329 = (1 << 329) - 1
 MASK_11956 = (1 << 11956) - 1
 MASK_1708 = (1 << 1708) - 1
+BLOCK_SIZE = 1645
 T = (3**8) * (5**4) * (19**4) * (62**4)
 
 def rotl(word: int, shift: int) -> int:
@@ -136,15 +138,15 @@ def affine_layer(state: list[int], alfa: int) -> list[int]:
         w4 ^ divided_alfa_c[4]
     ]
 
-def fasta(K: int, nonce: int, counter: int):
-    K &= MASK_329
+def fasta_block(key: int, nonce: int, counter: int):
+    key &= MASK_329
 
     state = [
-        K, 
-        rotl(K, 1),
-        rotl(K, 2),
-        rotl(K, 3),
-        rotl(K, 4),
+        key, 
+        rotl(key, 1),
+        rotl(key, 2),
+        rotl(key, 3),
+        rotl(key, 4),
     ]
 
     alfas = generate_alfas(nonce, counter)
@@ -156,14 +158,45 @@ def fasta(K: int, nonce: int, counter: int):
 
     keystream = 0
     for i in range(5):
-        keystream |= (state[i] ^ K) << (i * 329)
+        keystream |= (state[i] ^ key) << (i * 329)
 
     return keystream
 
+def generate_keystream(key: int, nonce: int, num_bytes: int, start_counter: int) -> bytes:
+    total_bits = num_bytes * 8
+    num_blocks = math.ceil(total_bits / BLOCK_SIZE)
 
+    bit_stream = 0
+    for i in range(num_blocks):
+        block = fasta_block(key, nonce, start_counter + i)
+        bit_stream |= block << (i * BLOCK_SIZE)
+
+    total_bits_mask = (1 << total_bits) - 1
+    bit_stream &= total_bits_mask
+
+    return bit_stream.to_bytes(num_bytes, byteorder="little")
+
+def fasta_encode(key: int, nonce: int, plaintext: bytes, start_counter: int = 0) -> bytes:
+    keystream = generate_keystream(
+        key, nonce, len(plaintext), start_counter=start_counter
+    )
+    result = bytes(0)
+    for text, stream in zip(plaintext, keystream):
+        result += bytes([text ^ stream])
+    return result
 
 if __name__ == "__main__":
     key = 8921634871234
     nonce = 0x1234ABCD1234ABCD
-    counter = 0
-    print(fasta(key, nonce, counter))
+
+    plaintext = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor"
+    plaintext_bytes = plaintext.encode("utf-8")
+    encoded = fasta_encode(key, nonce, plaintext_bytes)
+    decoded = fasta_encode(key, nonce, encoded)
+    decoded = decoded.decode("utf-8")
+
+    print(f"plaintext : {plaintext}")
+    print(f"encoded   : {encoded}")
+    print(f"decoded   : {decoded}")
+
+    assert decoded == plaintext, "decoding failed"
