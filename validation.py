@@ -174,18 +174,17 @@ def read_alphas_file(filepath: str, expected_blocks: int) -> list[list[int]]:
 
 
 def validate_stream(
-    plaintext_files: list[str],
-    ciphertext_files: list[str],
-    alphas_files: list[str],
-    key_files: list[str],
+    plaintext_path: str, 
+    ciphertext_path: str, 
+    alfas_path: str, 
+    key_path: str
 ) -> None:
-
-    plaintext = read_blocks_file(pt_path)
-    expected_ciphertext = read_blocks_file(ct_path)
+    plaintext = read_blocks_file(plaintext_path)
+    expected_ciphertext = read_blocks_file(ciphertext_path)
     key = read_key_file(key_path)
 
     num_blocks = (len(plaintext) * 8 + BLOCK_SIZE_BITS - 1) // BLOCK_SIZE_BITS
-    blocks_alfas = read_alphas_file(alphas_path, expected_blocks=num_blocks)
+    blocks_alfas = read_alphas_file(alfas_path, expected_blocks=num_blocks)
 
     expected_keystream = bytes(p ^ c for p, c in zip(plaintext, expected_ciphertext))
 
@@ -205,7 +204,7 @@ def validate_stream(
         or encoded_stream != expected_ciphertext
         or decoded_stream != plaintext
     ):
-        print(f"keystream verification of {i} failed ({os.path.basename(pt_path)})")
+        print(f"keystream verification of {i} failed ({os.path.basename(plaintext_path)})")
         print(f"expected: {expected_keystream[:32].hex()}")
         print(f"actual  : {actual_keystream[:32].hex()}")
         return False
@@ -225,10 +224,10 @@ if __name__ == "__main__":
     original_generate_alfas = fasta.generate_alfas
     passed = 0
     failed = 0
-    for i, (pt_path, ct_path, alphas_path, key_path) in enumerate(
+    for i, (plaintext_path, ciphertext_path, alfas_path, key_path) in enumerate(
         zip(plaintext_files, ciphertext_files, alfas_files, key_files)
     ):
-        if validate_stream(plaintext_files, ciphertext_files, alfas_files, key_files):
+        if validate_stream(plaintext_path, ciphertext_path, alfas_path, key_path):
             passed += 1
         else:
             failed += 1
