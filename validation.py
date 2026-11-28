@@ -88,7 +88,7 @@ def generate_ciphertext_batch(plaintext_files: list[str]) -> None:
     for i, pt_path in enumerate(plaintext_files):
         shutil.copy2(pt_path, target_plaintext)
 
-        subprocess.run([executable], cwd=REFERENCE_DIR, check=True)
+        subprocess.run([executable,  str(i + 1)], cwd=REFERENCE_DIR, check=True, stdout=subprocess.DEVNULL)
 
         dest_ct = os.path.join(CIPHERTEXT_DIR, f"ciphertext_{i}.txt")
         shutil.move(generated_ciphertext, dest_ct)
@@ -213,13 +213,8 @@ def validate_stream(
 
 
 if __name__ == "__main__":
-    plaintext_files = generate_plaintexts(8)
-    for file in plaintext_files:
-        blocos = read_plaintext_txt(file)
-        print(f"{file} generated - ({len(blocos)} bloco(s) de 1645 bits)")
-
+    plaintext_files = generate_plaintexts(50, max_blocks=50)
     ciphertext_files, alfas_files, key_files = generate_ciphertext_batch(plaintext_files)
-
 
     original_generate_alfas = fasta.generate_alfas
     passed = 0
