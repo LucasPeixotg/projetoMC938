@@ -1,9 +1,10 @@
-
+import hashlib
 
 # constants
 MASK_63 = (1 << 63) - 1
 MASK_329 = (1 << 329) - 1
 MASK_11956 = (1 << 11956) - 1
+MASK_1708 = (1 << 1708) - 1
 T = (3**8) * (5**4) * (19**4) * (62**4)
 
 def rotl(word: int, shift: int) -> int:
@@ -15,6 +16,22 @@ def rotr(word: int, shift: int) -> int:
     """right rotation of 329 bits"""
     shift %= 329
     return ((word >> shift) | (word << (329 - shift))) & MASK_329
+
+def generate_alfas(nonce: int, counter: int) -> list[int]:
+    """ generate alfas from nonce and counter using shake256 """
+    shake = hashlib.shake_256()
+
+    nonce_bytes = nonce.to_bytes(16, byteorder="little", signed=False)
+    counter_bytes = counter.to_bytes(8, byteorder="little", signed=False)
+
+    shake.update(nonce_bytes)
+    shake.update(counter_bytes)
+
+    raw_bytes = shake.digest(1495)
+    xof_bits = int.from_bytes(raw_bytes, byteorder="little") & MASK_11956
+
+    alfas = [(xof_bits >> (1708 * j)) & MASK_1708 for j in range(7)]
+    return alfas
 
 def rotation_amount(a_r: int) -> list[list[int]]:
     B = a_r % T
@@ -119,7 +136,7 @@ def affine_layer(state: list[int], alfa: int) -> list[int]:
         w4 ^ divided_alfa_c[4]
     ]
 
-def fasta(K: int):
+def fasta(K: int, nonce: int, counter: int):
     K &= MASK_329
 
     state = [
@@ -130,7 +147,7 @@ def fasta(K: int):
         rotl(K, 4),
     ]
 
-    alfas = [0, 1, 2, 3, 4, 5, 6]
+    alfas = generate_alfas(nonce, counter)
 
     for i in range(6):
         state = affine_layer(state, alfas[i])
@@ -147,4 +164,6 @@ def fasta(K: int):
 
 if __name__ == "__main__":
     key = 8921634871234
-    print(fasta(key))
+    nonce = 0x1234ABCD1234ABCD
+    counter = 0
+    print(fasta(key, nonce, counter))
