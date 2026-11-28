@@ -3,3 +3,4 @@ ciphertexts/*.txt
 plaintexts/*.txt
 keys/*.txt
 alfas/*.txt
+__pycache__/

@@ -150,7 +150,7 @@ def fasta_block(key: int, nonce: int, counter: int):
         rotl(key, 4),
     ]
 
-    alfas = generate_alfas(nonce, counter)
+    alfas = generate_alfas(nonce, counter) 
 
     for i in range(6):
         state = affine_layer(state, alfas[i])
