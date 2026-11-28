@@ -66,7 +66,7 @@ def generate_ciphertext_batch(plaintext_files: list[str]) -> None:
     os.makedirs(CIPHERTEXT_DIR, exist_ok=True)
 
     target_pt = os.path.join(REFERENCE_DIR, "originalPlaintext.txt")
-    generated_dec = os.path.join(REFERENCE_DIR, "decryptedPlaintext.txt")
+    generated_dec = os.path.join(REFERENCE_DIR, "ciphertext.txt")
     executable = os.path.join(".", "testProgram")
 
     for i, pt_path in enumerate(plaintext_files):
