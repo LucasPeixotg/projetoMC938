@@ -62,6 +62,22 @@ void non_linear_layer(struct word329 state[5]) {
     x_function(&state[4], &state[4]);
 }
 
+void column_parity_mixer(struct word329 state[5], unsigned int r1, unsigned int r2, unsigned int r3) {
+    struct word329 parity, theta_result;
+
+    word329_copy(&parity, &state[0]);
+    for (int i = 1; i < 5; ++i) {
+        word329_xor(&parity, &parity, &state[i]);
+    }
+
+    theta(&theta_result, &parity, r1, r2, r3);
+
+    for (int i = 0; i < 5; ++i) {
+        word329_xor(&state[i], &state[i], &theta_result);
+    }
+}
+
+
 int main() {
     printf("at least compiling");
 }
