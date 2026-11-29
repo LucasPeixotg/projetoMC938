@@ -77,6 +77,58 @@ void column_parity_mixer(struct word329 state[5], unsigned int r1, unsigned int 
     }
 }
 
+void affine_layer(struct word329 state[5], struct alfa1708 *alfa) {
+    struct rotation_amounts rot;
+    rotation_amount(&rot, alfa->alfa_r);
+
+    column_parity_mixer(state, rot.r1[0], rot.r2[0], rot.r3[0]);
+
+    rotl329(&state[1], &state[1], (unsigned int)(5  + rot.i_values[0]));
+    rotl329(&state[2], &state[2], (unsigned int)(10 + rot.i_values[1]));
+    rotl329(&state[3], &state[3], (unsigned int)(15 + rot.i_values[2]));
+    rotl329(&state[4], &state[4], (unsigned int)(20 + rot.i_values[3]));
+    column_parity_mixer(state, rot.r1[1], rot.r2[1], rot.r3[1]);
+
+    rotl329(&state[1], &state[1], (unsigned int)(19 + rot.j_values[0]));
+    rotl329(&state[2], &state[2], (unsigned int)(38 + rot.j_values[1]));
+    rotl329(&state[3], &state[3], (unsigned int)(57 + rot.j_values[2]));
+    rotl329(&state[4], &state[4], (unsigned int)(76 + rot.j_values[3]));
+    column_parity_mixer(state, rot.r1[2], rot.r2[2], rot.r3[2]);
+
+    rotl329(&state[1], &state[1], (unsigned int)(62  + rot.l_values[0]));
+    rotl329(&state[2], &state[2], (unsigned int)(124 + rot.l_values[1]));
+    rotl329(&state[3], &state[3], (unsigned int)(186 + rot.l_values[2]));
+    rotl329(&state[4], &state[4], (unsigned int)(248 + rot.l_values[3]));
+    column_parity_mixer(state, rot.r1[3], rot.r2[3], rot.r3[3]);
+
+    for (int i = 0; i < 5; ++i) {
+        word329_xor(&state[i], &state[i], &alfa->divided_alfa_c[i]);
+    }
+}
+
+void fasta_block(struct word329 keystream[5], struct word329 *key, struct alfa1708 alfas[7]) {
+    struct word329 masked_key;
+    word329_copy(&masked_key, key);
+    word329_mask_border(&masked_key);
+
+    struct word329 state[5];
+    word329_copy(&state[0], &masked_key);
+    rotl329(&state[1], &masked_key, 1);
+    rotl329(&state[2], &masked_key, 2);
+    rotl329(&state[3], &masked_key, 3);
+    rotl329(&state[4], &masked_key, 4);
+
+    for (int i = 0; i < 6; ++i) {
+        affine_layer(state, &alfas[i]);
+        non_linear_layer(state);
+    }
+
+    affine_layer(state, &alfas[6]);
+
+    for (int i = 0; i < 5; ++i) {
+        word329_xor(&keystream[i], &state[i], &masked_key);
+    }
+}
 
 int main() {
     printf("at least compiling");
