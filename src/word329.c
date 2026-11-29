@@ -1,7 +1,7 @@
 #include "word329.h"
 
 
-void word329_shift_left(word329_t *out, const word329_t *a, unsigned int shift) {
+void word329_shift_left(struct word329 *out, struct word329 *a, unsigned int shift) {
     if (shift >= 329) {
         word329_clean(out);
         return;
@@ -14,7 +14,7 @@ void word329_shift_left(word329_t *out, const word329_t *a, unsigned int shift) 
 
     unsigned int word_shift = shift / 64;
     unsigned int bit_shift  = shift % 64;
-    word329_t tmp;
+    struct word329 tmp;
     word329_clean(&tmp);
 
     if (bit_shift == 0) {
@@ -34,7 +34,7 @@ void word329_shift_left(word329_t *out, const word329_t *a, unsigned int shift) 
     word329_copy(out, &tmp);
 }
 
-void word329_shift_right(word329_t *out, const word329_t *a, unsigned int shift) {
+void word329_shift_right(struct word329 *out, struct word329 *a, unsigned int shift) {
     if (shift >= 329) {
         word329_clean(out);
         return;
@@ -47,7 +47,7 @@ void word329_shift_right(word329_t *out, const word329_t *a, unsigned int shift)
 
     unsigned int word_shift = shift / 64;
     unsigned int bit_shift  = shift % 64;
-    word329_t tmp, clean_a;
+    struct word329 tmp, clean_a;
     word329_clean(&tmp);
     word329_copy(&clean_a, a);
     word329_mask_border(&clean_a);
@@ -69,14 +69,14 @@ void word329_shift_right(word329_t *out, const word329_t *a, unsigned int shift)
     word329_copy(out, &tmp);
 }
 
-void rotl329(word329_t *out, const word329_t *a, unsigned int shift) {
+void rotl329(struct word329 *out, struct word329 *a, unsigned int shift) {
     shift %= 329;
     if (shift == 0) {
         word329_copy(out, a);
         word329_mask_border(out);
         return;
     }
-    word329_t left, right;
+    struct word329 left, right;
     word329_shift_left(&left, a, shift);
     word329_shift_right(&right, a, 329 - shift);
     for (int i = 0; i < 6; ++i) {
@@ -85,14 +85,14 @@ void rotl329(word329_t *out, const word329_t *a, unsigned int shift) {
     word329_mask_border(out);
 }
 
-void rotr329(word329_t *out, const word329_t *a, unsigned int shift) {
+void rotr329(struct word329 *out, struct word329 *a, unsigned int shift) {
     shift %= 329;
     if (shift == 0) {
         word329_copy(out, a);
         word329_mask_border(out);
         return;
     }
-    word329_t right, left;
+    struct word329 right, left;
     word329_shift_right(&right, a, shift);
     word329_shift_left(&left, a, 329 - shift);
     for (int i = 0; i < 6; ++i) {

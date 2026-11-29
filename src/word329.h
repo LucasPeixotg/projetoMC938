@@ -7,28 +7,28 @@
 #define WORD329_TOP_MASK 0x00000000000001FFULL
 
 
-typedef struct {
+struct word329 {
     uint64_t w[6];
-} word329_t;
+};
 
-static inline void word329_clean(word329_t *a) {
+static inline void word329_clean(struct word329 *a) {
     for (int i = 0; i < 6; ++i) {
         a->w[i] = 0ULL;
     }
 }
 
-static inline void word329_copy(word329_t *out, const word329_t *src) {
+static inline void word329_copy(struct word329 *out, struct word329 *src) {
     for (int i = 0; i < 6; ++i) {
         out->w[i] = src->w[i];
     }
 }
 
-static inline void word329_mask_border(word329_t *a) {
+static inline void word329_mask_border(struct word329 *a) {
     a->w[5] &= WORD329_TOP_MASK;
 }
 
-void rotl329(word329_t *out, const word329_t *a, unsigned int shift);
+void rotl329(struct word329 *out, struct word329 *a, unsigned int shift);
 
-void rotr329(word329_t *out, const word329_t *a, unsigned int shift);
+void rotr329(struct word329 *out, struct word329 *a, unsigned int shift);
 
 #endif
