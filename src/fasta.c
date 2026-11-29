@@ -43,6 +43,24 @@ void theta(struct word329 *out, struct word329 *word, unsigned int  r1, unsigned
     word329_xor(out, out, &w_r3);
 }
 
+void x_function(struct word329 *out, struct word329 *word) {
+    struct word329 x1, x2, y;
+    rotl329(&x1, word, 1);
+    rotl329(&x2, word, 2);
+
+    word329_and(&y, &x1, &x2);
+    word329_xor(&y, &y, word);
+    word329_xor(out, &y, &x2);
+    word329_mask_border(out);
+}
+
+void non_linear_layer(struct word329 state[5]) {
+    x_function(&state[0], &state[0]);
+    x_function(&state[1], &state[1]);
+    x_function(&state[2], &state[2]);
+    x_function(&state[3], &state[3]);
+    x_function(&state[4], &state[4]);
+}
 
 int main() {
     printf("at least compiling");

@@ -33,4 +33,6 @@ void rotr329(struct word329 *out, struct word329 *a, unsigned int shift);
 
 void word329_xor(struct word329 *out, struct word329 *a, struct word329 *b);
 
+void word329_and(struct word329 *out, struct word329 *a, struct word329 *b);
+
 #endif
