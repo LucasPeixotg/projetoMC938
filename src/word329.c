@@ -100,3 +100,17 @@ void rotr329(struct word329 *out, struct word329 *a, unsigned int shift) {
     }
     word329_mask_border(out);
 }
+
+void word329_xor(struct word329 *out, struct word329 *a, struct word329 *b) {
+    for (int i = 0; i < 6; ++i) {
+        out->w[i] = a->w[i] ^ b->w[i];
+    }
+    word329_mask_border(out);
+}
+
+void word329_and(struct word329 *out, struct word329 *a, struct word329 *b) {
+    for (int i = 0; i < 6; ++i) {
+        out->w[i] = a->w[i] & b->w[i];
+    }
+    word329_mask_border(out);
+}

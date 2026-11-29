@@ -14,7 +14,6 @@ struct alfa1708 {
     struct word329 divided_alfa_c[5];
 };
 
-/* Saída do Algoritmo 1 (rotation_amount) */
 struct rotation_amounts {
     uint64_t r1[4];
     uint64_t r2[4];
@@ -26,7 +25,7 @@ struct rotation_amounts {
 
 void generate_alfas(struct alfa1708 alfas[7], uint64_t nonve, uint64_t counter);
 void rotation_amount(struct rotation_amounts *out, uint64_t a_r);
-void theta(struct word329 *out, struct word329 *word, uint64_t r1, uint64_t r2, uint64_t r3);
+void theta(struct word329 *out, struct word329 *word, unsigned int  r1, unsigned int  r2, unsigned int  r3);
 void x_function(struct word329 *out, struct word329 *word);
 void non_linear_layer(struct word329 state[5]);
 void column_parity_mixer(struct word329 state[5], uint64_t r1, uint64_t r2, uint64_t r3);
